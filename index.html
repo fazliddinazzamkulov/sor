@@ -81,6 +81,19 @@ footer{margin-top:40px;border-top:3px solid var(--line);padding:22px 0;font-size
 .pdf .stim{padding:14px 18px}.pdf .stim .st{font-size:14px}.pdf .it{padding:14px 18px;margin:0}.pdf .it .q{font-size:15px}.pdf .it .ans{font-size:14px}.pdf .it .ex{font-size:13px}.pdf .blk{font-size:14px}.pdf .tb{font-size:14px}
 @media(max-width:700px){body{font-size:18px}.tiles.g5{gap:8px}.tiles.g5 .tile{height:70px;font-size:34px}.tile{height:92px;font-size:44px}.bh{font-size:20px}.qcard{padding:16px}.qtext{font-size:23px}.opt{font-size:20px;padding:14px}.ynr{flex-direction:column;align-items:stretch}.ynb button{flex:1;width:auto}.mr{grid-template-columns:1fr}.score{font-size:80px}.timer{font-size:18px}.hat{padding:38px 22px 20px}.tbar{flex-wrap:wrap}}
 @media print{.top,footer,.noprint,.bottom{display:none!important}body{background:#fff}}
+
+.send{background:var(--panel);border:3px solid var(--line);border-radius:18px;margin:0 0 20px;overflow:hidden}
+.send .sb{padding:16px}
+.sendp{font-size:16px;font-weight:700;color:var(--ink);margin-bottom:10px}
+.send textarea,.impta{width:100%;min-height:76px;border:2px solid var(--line);border-radius:12px;padding:10px;font:12px/1.4 monospace;color:var(--txt);word-break:break-all;resize:vertical;background:#F4F8FF}
+.impta{min-height:110px}
+.impmsg{margin-top:10px;font-weight:800;color:var(--ink)}
+.recent{background:var(--panel);border:3px solid var(--line);border-radius:18px;margin-bottom:20px;overflow:hidden}
+.recent .sb{padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.rrow{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;background:#F4F8FF;border:2px solid var(--line);border-radius:12px;padding:12px 14px;font:inherit;color:var(--ink);cursor:pointer}
+.rrow small{display:block;color:var(--mut);font-weight:600;font-size:12px}
+.rrow .rs{font-weight:800;font-size:18px;color:var(--blue);white-space:nowrap}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#2B2F4A;color:#fff;padding:12px 20px;border-radius:12px;font-weight:800;z-index:99}
 </style></head><body><div id="app"></div>
 <script>const GRADES={
 1:{title:"1-сынып",classes:["1А","1Б"],minutes:15,
@@ -234,11 +247,17 @@ function shell(inner,noFoot){
 }
 /* ---------- БАСТАУ (бір экран) ---------- */
 function needTxt(){return !S.grade?"Алдымен сыныбыңды таңда":!S.cls?"Енді сынып әрпін таңда":!S.name.trim()?"Енді аты-жөніңді жаз":"Дайынсың! Бастауға бас"}
+function recentHTML(){
+ const l=results().slice().sort((x,y)=>y.ts-x.ts).slice(0,5);
+ if(!l.length)return "";
+ return `<div class="recent"><div class="bh c3">Осы телефондағы нәтижелер</div><div class="sb">${l.map(r=>`<button class="rrow" data-act="openh" data-id="${r.id}"><span><b>${esc(r.name)}</b> · ${esc(r.cls)}<small>${fdate(r.ts)}</small></span><span class="rs">${r.score} / ${r.total}</span></button>`).join("")}</div></div>`;
+}
 function home(){
  const prog=store.get(K_PROG,null),G=S.grade?GRADES[S.grade]:null,ok=S.grade&&S.cls&&S.name.trim();
  return shell(`<div class="wrap narrow">
  <div class="hat"><div class="eb">Аралық бағалау №2 · 2-тоқсан</div><h1>${G?G.h:"Цифрлық сауаттылық"}</h1><p class="sub">${G?`${G.items.length} тапсырма · ${G.total} балл · ${G.minutes} минут`:"Сыныбыңды таңда да, бастай бер"}</p></div>
  ${prog?`<div class="resume"><b>Аяқталмаған жұмыс бар: ${esc(prog.name)}</b><div class="rb"><button class="mini-btn dk" data-act="resume">Жалғастыру</button><button class="mini-btn" data-act="dropprog">Жою</button></div></div>`:""}
+ ${recentHTML()}
  <div class="step"><div class="bh c1">Сен нешінші сыныптасың?</div><div class="sb"><div class="tiles g5 ${S.grade?'has':''}">${[1,2,3,4,5].map(g=>`<button class="tile t${g} ${S.grade===g?'on':''}" data-act="grade" data-g="${g}">${g}</button>`).join("")}</div></div></div>
  <div class="step ${G?"":"off"}"><div class="bh c2">Сынып әрпің қайсы?</div><div class="sb">${G?`<div class="tiles ${S.cls?'has':''}">${G.classes.map(c=>`<button class="tile t${S.grade} ${S.cls===c?'on':''}" data-act="cls" data-c="${c}">${c}</button>`).join("")}</div>`:`<p class="hint">Алдымен жоғарыда сыныбыңды таңда</p>`}</div></div>
  <div class="step"><div class="bh c3">Аты-жөнің кім?</div><div class="sb"><input id="nm" class="bigin" placeholder="Мысалы: Айдар Нұрланов" value="${esc(S.name)}" autocomplete="off"></div></div>
@@ -324,17 +343,49 @@ function scoreItem(it,a){
   user=a.map((si,i)=>(i+1)+". "+it.s[si])}
  return{got,user,corr};
 }
-function finish(auto){
- const T=S.test;if(!T)return;const md=$("#md");if(md)md.remove();
- const G=GRADES[T.grade];
- const items=G.items.map((it,i)=>{const r=scoreItem(it,T.ans[i]);return{n:i+1,qid:T.grade+"-"+i,u:it.u,ut:G.units[it.u].title,ty:it.ty,t:it.t,c:it.c,p:it.p,got:r.got,q:it.q,user:r.user,corr:r.corr,e:it.e}});
+function compute(grade,name,cls,ans,ts,time,auto){
+ const G=GRADES[grade];
+ const items=G.items.map((it,i)=>{const r=scoreItem(it,ans[i]);return{n:i+1,qid:grade+"-"+i,u:it.u,ut:G.units[it.u].title,ty:it.ty,t:it.t,c:it.c,p:it.p,got:r.got,q:it.q,user:r.user,corr:r.corr,e:it.e}});
  const score=items.reduce((a,x)=>a+x.got,0),total=G.total,pct=pc(score,total);
  const topics={};G.topics.forEach(t=>{const it=items.filter(x=>x.t===t.k);topics[t.k]={n:t.n,got:it.reduce((a,x)=>a+x.got,0),max:it.reduce((a,x)=>a+x.p,0)}});
  const comps={};Object.keys(COMP).forEach(c=>{const it=items.filter(x=>x.c===c);if(it.length)comps[c]={n:COMP[c],got:it.reduce((a,x)=>a+x.got,0),max:it.reduce((a,x)=>a+x.p,0)}});
- const res={id:Date.now(),ts:Date.now(),name:T.name,cls:T.cls,grade:T.grade,score,total,pct,time:Math.min((Date.now()-T.start)/1000,G.minutes*60),topics,comps,items,auto:!!auto};
+ return{id:ts,ts,name,cls,grade,score,total,pct,time,topics,comps,items,auto:!!auto,ans};
+}
+function finish(auto){
+ const T=S.test;if(!T)return;const md=$("#md");if(md)md.remove();
+ const G=GRADES[T.grade];
+ const res=compute(T.grade,T.name,T.cls,T.ans,Date.now(),Math.min((Date.now()-T.start)/1000,G.minutes*60),auto);
  const all=results();all.push(res);store.set(K_RES,all);store.del(K_PROG);
  S.test=null;go("result",{res,fromJ:false});
 }
+/* ---------- КОД (мұғалімге жіберу) ---------- */
+const b64=s=>btoa(unescape(encodeURIComponent(s))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+const unb64=s=>decodeURIComponent(escape(atob(s.replace(/-/g,"+").replace(/_/g,"/"))));
+function makeCode(r){return "ABR2-"+b64(JSON.stringify({v:1,g:r.grade,n:r.name,c:r.cls,t:r.ts,tm:Math.round(r.time),a:r.ans||{}}))}
+function codeMsg(r){return "Аралық бағалау №2\n"+r.name+", "+r.cls+" — "+r.score+" / "+r.total+" ("+r.pct+"%)\nНәтиже коды:\n"+makeCode(r)}
+function toast(t){const o=$("#toast");if(o)o.remove();const d=document.createElement("div");d.id="toast";d.className="toast noprint";d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}
+function copyText(t){
+ const fb=()=>{const x=document.createElement("textarea");x.value=t;x.style.cssText="position:fixed;left:-999px";document.body.appendChild(x);x.select();try{document.execCommand("copy");toast("Көшірілді")}catch(e){toast("Кодты қолмен белгілеп көшіріңіз")}x.remove()};
+ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(()=>toast("Көшірілді"),fb);else fb();
+}
+function shareCode(){
+ const r=S.res;if(!r)return;const msg=codeMsg(r);
+ if(navigator.share){navigator.share({text:msg}).catch(()=>{})}
+ else window.open("https://wa.me/?text="+encodeURIComponent(msg),"_blank");
+}
+function importCodes(){
+ const t=($("#imp")||{}).value||"";const m=t.match(/ABR2-[A-Za-z0-9_-]+/g)||[];
+ const all=results();let add=0,dup=0,bad=0;
+ m.forEach(c=>{try{
+  const o=JSON.parse(unb64(c.slice(5)));if(!o||!GRADES[o.g])throw 0;
+  if(all.some(x=>x.ts===o.t&&x.name===o.n&&x.cls===o.c)){dup++;return}
+  const G=GRADES[o.g];all.push(compute(o.g,o.n,o.c,o.a||{},o.t,Math.min(o.tm,G.minutes*60),false));add++;
+ }catch(e){bad++}});
+ store.set(K_RES,all);
+ S.impmsg=m.length?("Қосылды: "+add+(dup?", қайталанған: "+dup:"")+(bad?", қате код: "+bad:"")):"Код табылмады. «ABR2-...» деп басталатын кодты қойыңыз.";
+ render();
+}
+
 /* ---------- НӘТИЖЕ ---------- */
 function analysis(r){
  const G=GRADES[r.grade],tl=G.topics.map(t=>({...t,...r.topics[t.k],p:pc(r.topics[t.k].got,r.topics[t.k].max)}));
@@ -362,6 +413,7 @@ function result(r,fromJournal){
  return shell(`<div class="wrap narrow">
  <div class="rh"><div class="eb">${esc(r.name)} · ${esc(r.cls)}</div><div class="stars" style="color:${L.h}">${[1,2,3].map(i=>`<span style="opacity:${i<=L.s?1:.2}">${P.star}</span>`).join("")}</div>
  <div class="score">${r.score}<small> / ${r.total}</small></div><div class="lv" style="background:${L.h}">${r.pct}% · ${L.n} деңгей</div><p class="msg">${L.m}</p></div>
+ ${fromJournal?"":`<div class="send noprint"><div class="bh c4">Нәтижені мұғалімге жібер</div><div class="sb"><p class="sendp">Нәтиже тек осы телефонда сақталады. Мұғалімге жіберу үшін төмендегі батырманы бас.</p><textarea id="code" readonly>${makeCode(r)}</textarea><div class="actions"><button class="go flag" data-act="share">${P.arrow} Мұғалімге жіберу</button><button class="go ghost" data-act="copycode">Кодты көшіру</button></div></div></div>`}
  <div class="actions noprint"><button class="go" id="pdfb" data-act="pdf">${P.down} PDF-есепті жүктеу</button>
  ${fromJournal?`<button class="go ghost" data-act="journal">${P.back} Журналға</button>`:`<button class="go ghost" data-act="again">Қайта тапсыру</button>`}</div>
  <div class="panel"><h2>Тақырып бойынша</h2>${bars(tl)}</div>
@@ -383,6 +435,7 @@ function journal(){
  <div class="jchips">${chips}</div>
  <div class="jst"><div><b>${sel.length}</b><span>тапсырған</span></div><div><b>${avg}%</b><span>орташа нәтиже</span></div><div><b>${sel.filter(x=>x.pct<60).length}</b><span>төмен деңгей</span></div></div>
  ${hard}
+ <div class="panel noprint"><h2>Оқушылардан келген кодтарды қосу</h2><p class="muted">Оқушылар жіберген «ABR2-...» кодтарын осында қойыңыз (бірнешеуін қатарынан қоюға болады).</p><textarea id="imp" class="impta" placeholder="ABR2-..."></textarea><div class="actions"><button class="go" data-act="import">Журналға қосу</button></div>${S.impmsg?`<p class="impmsg">${esc(S.impmsg)}</p>`:""}</div>
  <div class="panel" style="overflow-x:auto">${sel.length?`<table class="jt"><tr><th>Күні</th><th>Оқушы</th><th>Сынып</th><th>Балл</th><th>%</th><th>Уақыт</th><th></th></tr>${rows}</table>`:`<p class="muted">Әзірге нәтиже жоқ.</p>`}</div>
  <div class="actions"><button class="go ghost" data-act="home">${P.back} Басты бет</button><button class="go" data-act="csv" ${all.length?"":"disabled"}>${P.down} CSV жүктеу</button><button class="go ghost" data-act="clear" ${all.length?"":"disabled"}>${S.clearAsk?"Растау: барлығын жою":"Журналды тазалау"}</button></div></div>`,true);
 }
@@ -481,7 +534,7 @@ document.addEventListener("click",e=>{
  if(a==="again")return go("home",{name:"",cls:"",grade:null});
  if(a==="grade"){S.name=($("#nm")||{}).value||S.name;S.grade=+d.g;S.cls="";return render()}
  if(a==="jg"){S.jg=+d.g;return render()}
- if(a==="journal")return go("journal",{clearAsk:false});
+ if(a==="journal")return go("journal",{clearAsk:false,impmsg:""});
  if(a==="cls"){S.cls=d.c;S.name=($("#nm")||{}).value||S.name;return render()}
  if(a==="start"){if(!(S.grade&&S.cls&&S.name.trim()))return;return startTest()}
  const T=S.test,it=T?GRADES[T.grade].items[T.cur]:null;
@@ -501,6 +554,10 @@ document.addEventListener("click",e=>{
  if(a==="csv")return csv();
  if(a==="clear"){if(S.clearAsk){store.set(K_RES,[]);S.clearAsk=false}else S.clearAsk=true;return render()}
  if(a==="pdf")return pdf();
+ if(a==="share")return shareCode();
+ if(a==="copycode"){const r=S.res;if(r)copyText(codeMsg(r));return}
+ if(a==="import")return importCodes();
+ if(a==="openh"){const r=results().find(x=>x.id==d.id);if(r)go("result",{res:r,fromJ:false,grade:r.grade});return}
 });
 document.addEventListener("input",e=>{
  const t=e.target;
@@ -514,4 +571,6 @@ document.addEventListener("change",e=>{
   setAns(cur,cur.every(v=>v===null));updNav()}
 });
 render();
+
+window.addEventListener("pagehide",()=>{if(S.test)saveProg()});document.addEventListener("visibilitychange",()=>{if(document.hidden&&S.test)saveProg()});
 </script></body></html>
