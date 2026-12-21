@@ -94,6 +94,11 @@ footer{margin-top:40px;border-top:3px solid var(--line);padding:22px 0;font-size
 .rrow small{display:block;color:var(--mut);font-weight:600;font-size:12px}
 .rrow .rs{font-weight:800;font-size:18px;color:var(--blue);white-space:nowrap}
 .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#2B2F4A;color:#fff;padding:12px 20px;border-radius:12px;font-weight:800;z-index:99}
+.tiles.g6{grid-template-columns:repeat(6,1fr);gap:8px}
+.tiles.g6 .tile{height:70px;font-size:30px}
+.t11{background:#25377B}
+pre.py{margin:12px 0 0;padding:14px 16px;background:#1F2440;color:#E8ECFF;border-radius:12px;font:13.5px/1.55 "Courier New",monospace;overflow-x:auto;white-space:pre;text-align:left}
+@media(max-width:420px){pre.py{font-size:11.5px;padding:10px 12px}.tiles.g6 .tile{font-size:24px}}
 </style></head><body><div id="app"></div>
 <script>const GRADES={
 1:{title:"1-сынып",classes:["1А","1Б"],minutes:15,
@@ -217,7 +222,57 @@ UNITS[5]=[
  {title:"Сурет жасайтын жасанды интеллект",ctx:"Қоғам",stim:"Жасанды интеллект сипаттама бойынша сурет жасайды. Нәтиже сипаттаманың нақтылығына байланысты өзгереді."+TB(["Сипаттама","Нәтиже"],[["Мысық","Кез келген мысық, фоны белгісіз"],["Ақ мысық диванда ұйықтап жатыр","Нақты сурет: ақ мысық, диван, ұйқы"]]),items:[
   {ty:"mc",t:"ai",c:"I",p:1,q:"Қай сипаттама өзіңе керек суретті дәлірек береді?",o:["Ақ мысық диванда ұйықтап жатыр","Мысық","Сурет","Бір нәрсе"],a:0,e:"Сипаттама неғұрлым нақты (түсі, орны, әрекеті) болса, нәтиже соғұрлым дәл шығады."},
   {ty:"mcx",t:"ai",c:"R",p:2,q:"Жасанды интеллекттің суретін дұрыс қолдану үшін не істеу керек? Екі дұрыс жауап бар.",o:["Сипаттаманы нақты жазу","Нәтижені тексеріп, қажет болса сипаттаманы түзету","Бір сөз жазып, нәтижені тексермей алу","Басқа адамның суретін өз атыңмен жариялау"],a:[0,1],e:"Нақты сипаттама жақсы нәтиже береді, ал нәтижені әрқашан тексеру керек. Басқа адамның жұмысын өзіңдікі деп көрсетуге болмайды."}]}
-];</script><script>const $=s=>document.querySelector(s);
+];</script><script>/* 11-сынып · ТЖБ-2 · Информатика · Графтағы алгоритмдер (25 балл) */
+const PY=(t)=>`<pre class="py">${t}</pre>`;
+const GR1=(()=>{const N={1:[40,85],2:[125,35],3:[125,140],4:[215,85],5:[215,150],6:[305,115]},E=[[1,2],[1,3],[2,4],[3,4],[3,5],[4,6],[5,6]];
+ let o='<svg viewBox="0 0 345 185" width="300" role="img" aria-label="Граф"><defs><marker id="ar" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0L8,4L0,8z" fill="#25377B"/></marker></defs>';
+ E.forEach(([a,b])=>{const [x1,y1]=N[a],[x2,y2]=N[b],dx=x2-x1,dy=y2-y1,l=Math.hypot(dx,dy),k=17/l;o+=`<line x1="${x1+dx*k}" y1="${y1+dy*k}" x2="${x2-dx*k}" y2="${y2-dy*k}" stroke="#25377B" stroke-width="2" marker-end="url(#ar)"/>`});
+ for(const k in N){o+=`<circle cx="${N[k][0]}" cy="${N[k][1]}" r="17" fill="#3ABBEC"/><text x="${N[k][0]}" y="${N[k][1]+6}" text-anchor="middle" font-size="17" font-weight="800" fill="#fff" font-family="Manrope,Arial,sans-serif">${k}</text>`}
+ return o+'</svg>'})();
+const GR2=(()=>{const N={A:[40,90],B:[140,35],C:[140,145],D:[250,90],E:[335,90]},E=[["A","B",4],["A","C",2],["C","B",1],["B","D",5],["C","D",8],["D","E",3]];
+ let o='<svg viewBox="0 0 375 180" width="320" role="img" aria-label="Салмақты граф">';
+ E.forEach(([a,b,w])=>{const [x1,y1]=N[a],[x2,y2]=N[b],mx=(x1+x2)/2,my=(y1+y2)/2;o+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#25377B" stroke-width="2"/><rect x="${mx-11}" y="${my-11}" width="22" height="20" rx="6" fill="#fff"/><text x="${mx}" y="${my+5}" text-anchor="middle" font-size="15" font-weight="800" fill="#E57373" font-family="Manrope,Arial,sans-serif">${w}</text>`});
+ for(const k in N){o+=`<circle cx="${N[k][0]}" cy="${N[k][1]}" r="17" fill="#3ABBEC"/><text x="${N[k][0]}" y="${N[k][1]+6}" text-anchor="middle" font-size="17" font-weight="800" fill="#fff" font-family="Manrope,Arial,sans-serif">${k}</text>`}
+ return o+'</svg>'})();
+GRADES[11]={title:"11-сынып",classes:["11А"],minutes:30,assess:"ТЖБ-2 · 2-тоқсан",foot:"11-сынып · Информатика",
+ topics:[
+  {k:"th",n:"BFS пен DFS қағидаттары (11.2.2.4)",rec:"BFS кезек (queue), DFS стек немесе рекурсия қолданатынын, екеуінің күрделілігі O(V+E) екенін қайталаңыз."},
+  {k:"ord",n:"Графты аралау реті (11.2.2.4)",rec:"Графты қолмен аралап көріңіз: BFS-те көршілерді қатарымен кезекке қосыңыз, DFS-те әр тармақпен соңына дейін барып, кері қайтыңыз."},
+  {k:"cho",n:"Оңтайлы әдісті таңдау (11.2.2.4)",rec:"BFS — ең аз қадам және деңгейлер бойынша іздеу; DFS — цикл, байланыс компоненттері және толық іріктеу үшін қолайлы."},
+  {k:"sp",n:"Ең қысқа жол (11.2.2.3)",rec:"Салмақты графта Дейкстра әдісін қадам-қадаммен қолданыңыз: әр төбеге дейінгі ең қысқа қашықтықты кестеге жазып отырыңыз."},
+  {k:"py",n:"Python-да іске асыру (11.2.2.4)",rec:"bfs функциясын өзіңіз қайта жазыңыз: deque, while циклі, popleft(), көршілерді қарау және қаралғандарды тексеру."}]};
+UNITS[11]=[
+ {title:"Алгоритмдер туралы",ctx:"Оқу",stim:"Графтағы іздеу алгоритмдері BFS (көлденеңінен іздеу — поиск в ширину) және DFS (тереңнен іздеу — поиск в глубину) әртүрлі деректер құрылымдарын қолданады. Графтағы V — төбелер, E — қабырғалар саны.",items:[
+  {ty:"mc",t:"th",c:"A",p:1,q:"BFS алгоритмі қандай деректер құрылымын қолданады?",o:["Кезек (queue)","Стек (stack)","Сөздік (dict)","Ағаш (tree)"],a:0,e:"BFS төбелерді қосылу ретімен өңдейді (бірінші келген — бірінші өңделеді), сондықтан кезек қолданылады."},
+  {ty:"mc",t:"th",c:"A",p:1,q:"DFS алгоритмін итеративті жазғанда қандай құрылым (немесе қандай әдіс) қолданылады?",o:["Кезек","Стек немесе рекурсия","Сөздік","Екілік іздеу"],a:1,e:"DFS төбеден соңына дейін тереңдеп барады, сондықтан стек (немесе рекурсия) қолданылады."},
+  {ty:"mc",t:"th",c:"A",p:1,q:"BFS алгоритмінің уақыт күрделілігі қандай?",o:["O(V+E)","O(V·E)","O(log V)","O(1)"],a:0,e:"BFS әр төбені және әр қабырғаны бір реттен өңдейді: O(V+E)."},
+  {ty:"mc",t:"th",c:"A",p:1,q:"Қабырғаларының салмағы теріс емес графта ең қысқа жолды қай алгоритм табады?",o:["Дейкстра алгоритмі","DFS","Екілік іздеу","Көпіршікті сұрыптау"],a:0,e:"Дейкстра алгоритмі теріс емес салмақты графта ең қысқа жолды табуға арналған."},
+  {ty:"mc",t:"th",c:"I",p:1,q:"Салмақсыз графта қабырға саны ең аз жолды қай алгоритм табады?",o:["BFS","DFS","Сұрыптау","Дейкстра емес, ешқайсысы"],a:0,e:"BFS төбелерді деңгейлер бойынша аралайды, сондықтан салмақсыз графта ең аз қабырғалы жолды табады."}]},
+ {title:"Графты аралау",ctx:"Оқу",stim:"Берілген граф (бағытталған):<br>1 → 2, 1 → 3, 2 → 4, 3 → 4, 3 → 5, 4 → 6, 5 → 6.<br>graph = {1:[2,3], 2:[4], 3:[4,5], 4:[6], 5:[6], 6:[]}<br>Көршілер тізімдегі ретімен қаралады.",svg:GR1,items:[
+  {ty:"num",t:"ord",c:"I",p:2,seq:1,q:"1-төбеден бастап BFS бойынша төбелерді аралау ретін жаз (мысалы: 1 2 3 4 5 6).",a:["1 2 3 4 5 6"],show:"1 2 3 4 5 6",e:"BFS: 1, көршілері 2 және 3, одан кейін 4 және 5, соңында 6. Нәтиже: 1 2 3 4 5 6."},
+  {ty:"num",t:"ord",c:"I",p:2,seq:1,q:"1-төбеден бастап DFS бойынша төбелерді аралау ретін жаз.",a:["1 2 4 6 3 5"],show:"1 2 4 6 3 5",e:"DFS: 1 → 2 → 4 → 6, содан кейін кері қайтып, 3 → 5. Нәтиже: 1 2 4 6 3 5."}]},
+ {title:"Қай алгоритм қолайлы?",ctx:"Оқу",stim:"Төменде нақты есептер берілген. Әр есепке неғұрлым қолайлы алгоритмді таңда.",items:[
+  {ty:"match",t:"cho",c:"R",p:4,q:"Әр есепке қолайлы алгоритмді сәйкестендір.",l:["Лабиринттен ең аз қадаммен шығу","Желідегі байланыс компоненттерін санау","Графта цикл бар-жоғын тексеру","Әлеуметтік желіде достың досын (2-деңгей) іздеу"],r:["BFS","DFS"],a:[0,1,1,0],e:"Ең аз қадам және деңгейлер бойынша іздеу — BFS. Байланыс компоненттері мен цикл іздеу — DFS."}]},
+ {title:"Жеткізу маршруты",ctx:"Күнделікті өмір",stim:"Қалалар арасындағы жолдар графпен берілген. Қабырғадағы сан — арақашықтық (км). Жолдар екі бағытты.",svg:GR2,items:[
+  {ty:"num",t:"sp",c:"I",p:2,q:"A қаласынан D қаласына дейінгі ең қысқа жолдың ұзындығы қанша? Санмен жаз.",a:["8"],show:"8",e:"A → C → B → D: 2 + 1 + 5 = 8. Бұл A → B → D (9) және A → C → D (10) жолдарынан қысқа."},
+  {ty:"num",t:"sp",c:"I",p:2,q:"A қаласынан E қаласына дейінгі ең қысқа жолдың ұзындығы қанша? Санмен жаз.",a:["11"],show:"11",e:"A → C → B → D → E: 2 + 1 + 5 + 3 = 11."}]},
+ {title:"BFS Python-да",ctx:"Оқу",stim:`Төменде графты BFS бойынша аралайтын бағдарлама берілген:${PY(`from collections import deque
+def bfs(graph, start):
+    seen = [start]
+    q = deque([start])
+    while q:
+        v = q.popleft()
+        for u in graph[v]:
+            if u not in seen:
+                seen.append(u)
+                q.append(u)
+    return seen`)}`,items:[
+  {ty:"order",t:"py",c:"I",p:4,q:"Функцияның жолдарын дұрыс ретпен орналастыр.",s:["def bfs(graph, start):","seen = [start]; q = deque([start])","while q:","v = q.popleft()","for u in graph[v]:","if u not in seen: seen.append(u); q.append(u)","return seen"],e:"Алдымен функция жарияланады, кезек құрылады, содан кейін while циклінде төбе алынады, көршілері қаралады және соңында нәтиже қайтарылады."},
+  {ty:"num",t:"py",c:"I",p:2,seq:1,q:"graph = {1:[3,2], 2:[4], 3:[4,5], 4:[6], 5:[6], 6:[]} болса, bfs(graph, 1) қандай тізім қайтарады? Төбелерді бос орынмен жаз.",a:["1 3 2 4 5 6"],show:"1 3 2 4 5 6",e:"1-ден кейін алдымен 3, сосын 2 қаралады. Одан кейін 3-тің көршілері 4 мен 5, соңында 6. Нәтиже: 1 3 2 4 5 6."},
+  {ty:"mc",t:"py",c:"R",p:2,q:"Осы кодты DFS-ке айналдыру үшін қандай өзгеріс жасау керек?",o:["q.popleft() орнына q.pop() қолдану (кезек орнына стек)","while q: жолын while not q: деп өзгерту","seen.append(u) жолын алып тастау","for u in graph[v] жолын for u in v деп өзгерту"],a:0,e:"q.pop() тізімнің соңғы элементін алады, яғни кезек стекке айналады, ал алгоритм тереңнен іздейді."}]}
+];
+
+const $=s=>document.querySelector(s);
 const mem={};
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return mem[k]!==undefined?mem[k]:d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){mem[k]=v}},del(k){try{localStorage.removeItem(k)}catch(e){delete mem[k]}}};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -229,7 +284,7 @@ const P={arrow:I('<path d="M5 12h14M13 6l6 6-6 6"/>'),back:I('<path d="M19 12H5M
 const TSHORT={mc:"Бір жауап",mcx:"Бірнеше жауап",yn:"Иә / Жоқ",num:"Қысқа жауап",match:"Сәйкестендіру",order:"Реттеу",open:"Ашық жауап"};
 const HOWTO={mc:()=>"Бір дұрыс жауапты бас",mcx:it=>`Дұрыс жауаптарды бас (${it.a.length} жауап)`,yn:()=>"Әр жолда «Иә» немесе «Жоқ» бас",num:()=>"Жауапты жолға жаз",match:()=>"Әр жолда тізімнен дұрыс жауапты таңда",order:()=>"Көрсеткілермен дұрыс ретке қой",open:()=>"Жауапты жаз"};
 const COMP={A:"Ақпаратты табу",I:"Түсіну және қолдану",R:"Ойлану және бағалау"};
-for(const g in GRADES){const G=GRADES[g];G.units=UNITS[g];G.items=[];G.units.forEach((u,ui)=>u.items.forEach(it=>{it.u=ui;G.items.push(it)}));G.total=G.items.reduce((a,i)=>a+i.p,0);G.types=[...new Set(G.items.map(i=>i.ty))];G.h=g==5?"Информатика: цифрлық кескіндер":"Цифрлық сауаттылық"}
+for(const g in GRADES){const G=GRADES[g];G.units=UNITS[g];G.items=[];G.units.forEach((u,ui)=>u.items.forEach(it=>{it.u=ui;G.items.push(it)}));G.total=G.items.reduce((a,i)=>a+i.p,0);G.types=[...new Set(G.items.map(i=>i.ty))];G.h=g==11?"Информатика: графтағы алгоритмдер":g==5?"Информатика: цифрлық кескіндер":"Цифрлық сауаттылық";G.assess=G.assess||"Аралық бағалау №2 · 2-тоқсан"}
 const K_RES="ab3_results",K_PROG="ab3_progress";
 const S={screen:"home",grade:null,name:"",cls:"",test:null,res:null,jg:0,clearAsk:false,timer:null};
 const fmt=s=>{s=Math.max(0,Math.round(s));return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0")};
@@ -242,8 +297,8 @@ const pc=(a,b)=>b?Math.round(a/b*100):0;
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function go(screen,extra){Object.assign(S,extra||{});S.screen=screen;clearInterval(S.timer);render();window.scrollTo(0,0);}
 function shell(inner,noFoot){
- return `<header class="top noprint"><div class="wrap"><div class="brand" data-act="home"><span class="logo">${P.logo}</span><span>Аралық бағалау №2</span></div></div></header>${inner}
- ${noFoot?"":`<footer class="noprint"><div class="wrap"><span>2-тоқсан · 1–5 сыныптар</span><a data-act="journal">Мұғалімге</a></div></footer>`}`;
+ return `<header class="top noprint"><div class="wrap"><div class="brand" data-act="home"><span class="logo">${P.logo}</span><span>${S.grade==11?"ТЖБ-2":"Аралық бағалау №2"}</span></div></div></header>${inner}
+ ${noFoot?"":`<footer class="noprint"><div class="wrap"><span>2-тоқсан · 1–5 және 11 сыныптар</span><a data-act="journal">Мұғалімге</a></div></footer>`}`;
 }
 /* ---------- БАСТАУ (бір экран) ---------- */
 function needTxt(){return !S.grade?"Алдымен сыныбыңды таңда":!S.cls?"Енді сынып әрпін таңда":!S.name.trim()?"Енді аты-жөніңді жаз":"Дайынсың! Бастауға бас"}
@@ -255,10 +310,10 @@ function recentHTML(){
 function home(){
  const prog=store.get(K_PROG,null),G=S.grade?GRADES[S.grade]:null,ok=S.grade&&S.cls&&S.name.trim();
  return shell(`<div class="wrap narrow">
- <div class="hat"><div class="eb">Аралық бағалау №2 · 2-тоқсан</div><h1>${G?G.h:"Цифрлық сауаттылық"}</h1><p class="sub">${G?`${G.items.length} тапсырма · ${G.total} балл · ${G.minutes} минут`:"Сыныбыңды таңда да, бастай бер"}</p></div>
+ <div class="hat"><div class="eb">${G?G.assess:"Аралық бағалау №2 · 2-тоқсан"}</div><h1>${G?G.h:"Цифрлық сауаттылық"}</h1><p class="sub">${G?`${G.items.length} тапсырма · ${G.total} балл · ${G.minutes} минут`:"Сыныбыңды таңда да, бастай бер"}</p></div>
  ${prog?`<div class="resume"><b>Аяқталмаған жұмыс бар: ${esc(prog.name)}</b><div class="rb"><button class="mini-btn dk" data-act="resume">Жалғастыру</button><button class="mini-btn" data-act="dropprog">Жою</button></div></div>`:""}
  ${recentHTML()}
- <div class="step"><div class="bh c1">Сен нешінші сыныптасың?</div><div class="sb"><div class="tiles g5 ${S.grade?'has':''}">${[1,2,3,4,5].map(g=>`<button class="tile t${g} ${S.grade===g?'on':''}" data-act="grade" data-g="${g}">${g}</button>`).join("")}</div></div></div>
+ <div class="step"><div class="bh c1">Сен нешінші сыныптасың?</div><div class="sb"><div class="tiles g6 ${S.grade?'has':''}">${[1,2,3,4,5,11].map(g=>`<button class="tile t${g} ${S.grade===g?'on':''}" data-act="grade" data-g="${g}">${g}</button>`).join("")}</div></div></div>
  <div class="step ${G?"":"off"}"><div class="bh c2">Сынып әрпің қайсы?</div><div class="sb">${G?`<div class="tiles ${S.cls?'has':''}">${G.classes.map(c=>`<button class="tile t${S.grade} ${S.cls===c?'on':''}" data-act="cls" data-c="${c}">${c}</button>`).join("")}</div>`:`<p class="hint">Алдымен жоғарыда сыныбыңды таңда</p>`}</div></div>
  <div class="step"><div class="bh c3">Аты-жөнің кім?</div><div class="sb"><input id="nm" class="bigin" placeholder="Мысалы: Айдар Нұрланов" value="${esc(S.name)}" autocomplete="off"></div></div>
  <div class="step"><div class="bh c4">Бастаймыз ба?</div><div class="sb"><button class="go flag" id="go" data-act="start" ${ok?"":"disabled"}>${P.flag} БАСТАУ</button><div class="need ${ok?'ready':''}" id="need">${needTxt()}</div></div></div>
@@ -321,6 +376,7 @@ function askFinish(){
  document.body.appendChild(m);
 }
 /* ---------- БАҒАЛАУ ---------- */
+const sq=s=>String(s).toLowerCase().replace(/[^0-9a-zа-я]/g,"");
 const norm=s=>String(s).toLowerCase().replace(/[.,;!?]+$/,"").replace(/\s+/g," ").trim();
 function scoreItem(it,a){
  const none={got:0,user:["жауап берілмеді"]};
@@ -332,7 +388,7 @@ function scoreItem(it,a){
  else if(it.ty==="yn"){corr=it.s.map(s=>s.t+" — "+(s.a?"Иә":"Жоқ"));if(!a||!a.some(v=>v!==null))return{...none,corr};
   got=it.s.every((s,i)=>a[i]===s.a)?it.p:0;user=it.s.map((s,i)=>s.t+" — "+(a[i]===true?"Иә":a[i]===false?"Жоқ":"жауап жоқ"))}
  else if(it.ty==="num"){corr=[it.show];if(a==null||String(a).trim()==="")return{...none,corr};
-  got=it.a.some(x=>norm(x)===norm(a))?it.p:0;user=[String(a).trim()]}
+  got=it.a.some(x=>norm(x)===norm(a)||(it.seq&&sq(x)===sq(a)))?it.p:0;user=[String(a).trim()]}
  else if(it.ty==="open"){corr=[it.model];if(a==null||String(a).trim()==="")return{...none,corr};
   const t=String(a).toLowerCase();got=Math.min(it.p,it.g.filter(g=>g.some(k=>t.includes(k))).length);user=[String(a).trim()]}
  else if(it.ty==="match"){corr=it.l.map((l,i)=>l+" → "+it.r[it.a[i]]);if(!a||!a.some(v=>v!==null))return{...none,corr};
@@ -362,7 +418,7 @@ function finish(auto){
 const b64=s=>btoa(unescape(encodeURIComponent(s))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
 const unb64=s=>decodeURIComponent(escape(atob(s.replace(/-/g,"+").replace(/_/g,"/"))));
 function makeCode(r){return "ABR2-"+b64(JSON.stringify({v:1,g:r.grade,n:r.name,c:r.cls,t:r.ts,tm:Math.round(r.time),a:r.ans||{}}))}
-function codeMsg(r){return "Аралық бағалау №2\n"+r.name+", "+r.cls+" — "+r.score+" / "+r.total+" ("+r.pct+"%)\nНәтиже коды:\n"+makeCode(r)}
+function codeMsg(r){return (r.grade==11?"ТЖБ-2":"Аралық бағалау №2")+"\n"+r.name+", "+r.cls+" — "+r.score+" / "+r.total+" ("+r.pct+"%)\nНәтиже коды:\n"+makeCode(r)}
 function toast(t){const o=$("#toast");if(o)o.remove();const d=document.createElement("div");d.id="toast";d.className="toast noprint";d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}
 function copyText(t){
  const fb=()=>{const x=document.createElement("textarea");x.value=t;x.style.cssText="position:fixed;left:-999px";document.body.appendChild(x);x.select();try{document.execCommand("copy");toast("Көшірілді")}catch(e){toast("Кодты қолмен белгілеп көшіріңіз")}x.remove()};
@@ -424,7 +480,7 @@ function result(r,fromJournal){
 /* ---------- ЖУРНАЛ ---------- */
 function journal(){
  const all=results(),sel=S.jg?all.filter(x=>x.grade==S.jg):all,avg=sel.length?Math.round(sel.reduce((a,x)=>a+x.pct,0)/sel.length):0;
- const chips=[0,1,2,3,4,5].map(g=>`<button class="jchip ${S.jg===g?'on':''}" data-act="jg" data-g="${g}">${g?g+"-сынып":"Барлығы"}</button>`).join("");
+ const chips=[0,1,2,3,4,5,11].map(g=>`<button class="jchip ${S.jg===g?'on':''}" data-act="jg" data-g="${g}">${g?g+"-сынып":"Барлығы"}</button>`).join("");
  let hard="";
  if(S.jg&&sel.length){const m={};sel.forEach(r=>r.items.forEach(x=>{(m[x.qid]=m[x.qid]||{q:x.q,got:0,max:0});m[x.qid].got+=x.got;m[x.qid].max+=x.p}));
   const arr=Object.values(m).map(x=>({...x,p:pc(x.got,x.max)})).sort((a,b)=>a.p-b.p).slice(0,5);
@@ -446,7 +502,7 @@ function pdfBlocks(r){
  const H=(e,t)=>`<div style="${F}color:#5B6AD0;font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;margin-bottom:6px">${e}</div><div style="${F}color:#0E1330;font-size:24px;font-weight:800;margin-bottom:16px">${t}</div>`;
  const bar=t=>`<div style="${F}margin-bottom:14px"><div style="display:flex;justify-content:space-between;font-weight:700;color:#0E1330;font-size:15px;margin-bottom:6px"><span>${t.n}</span><span style="background:${tcol(t.p)};color:#0E1330;padding:2px 12px;border-radius:999px;font-size:13px">${t.got}/${t.max} · ${t.p}%</span></div><div style="height:12px;background:#E6E9F7;border-radius:999px;overflow:hidden"><div style="width:${t.p}%;height:100%;background:${tcol(t.p)}"></div></div></div>`;
  const b=[];
- b.push(`<div style="${F}background:#3373CC;color:#fff;padding:28px 32px;border-radius:18px"><div style="color:#fff;font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase">ОРИОН жеке жалпы орта мектебі</div><div style="font-size:28px;font-weight:800;margin:8px 0 4px">Аралық бағалау №2 · 2-тоқсан</div><div style="color:#C5CBF2;font-size:15px">${G.title} · ${G.h}</div></div>
+ b.push(`<div style="${F}background:#3373CC;color:#fff;padding:28px 32px;border-radius:18px"><div style="color:#fff;font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase">ОРИОН жеке жалпы орта мектебі</div><div style="font-size:28px;font-weight:800;margin:8px 0 4px">${G.assess}</div><div style="color:#C5CBF2;font-size:15px">${G.title} · ${G.h}</div></div>
  <div style="${F}display:flex;gap:16px;margin-top:16px"><div style="flex:1.3;border:1.5px solid #D9DCEB;border-radius:18px;padding:20px 24px;font-size:15px;line-height:1.9;color:#555B80"><div>Оқушы: <b style="color:#0E1330;font-size:18px">${esc(r.name)}</b></div><div>Сынып: <b style="color:#0E1330">${esc(r.cls)}</b></div><div>Күні: <b style="color:#0E1330">${fdate(r.ts)}</b></div><div>Уақыт: <b style="color:#0E1330">${fmt(r.time)}</b></div></div>
  <div style="flex:1;background:#F2F4FB;border-radius:18px;padding:20px 24px;text-align:center"><div style="font-size:54px;font-weight:800;color:#3373CC;line-height:1">${r.score}<span style="font-size:26px;color:#555B80"> / ${r.total}</span></div><div style="font-size:20px;font-weight:800;color:#3373CC;margin:6px 0">${r.pct}%</div><span style="display:inline-block;padding:4px 14px;border-radius:999px;background:${L.h};color:#0E1330;font-weight:800;font-size:14px">Деңгей: ${L.n}</span></div></div>`);
  b.push(H("Тақырып бойынша","Талдау")+tl.map(bar).join("")+`<div style="height:10px"></div>`+H("Құзыреттілік бойынша","PISA деңгейі")+cl.map(bar).join(""));
